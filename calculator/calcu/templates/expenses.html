@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Expenses — Budget{% endblock %}
+
+{% block page_title %}Expenses{% endblock %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Expenses</h1>
+  </div>
+  <!-- add expense form -->
+  {% if request.session.calcu_user_id %}
+  <form method="post" class="row g-2 mb-3">
+    {% csrf_token %}
+    <div class="col-auto">
+      <input type="number" step="0.01" name="amount" class="form-control" placeholder="Amount" required>
+    </div>
+    <div class="col-auto">
+      <input type="text" name="category" class="form-control" placeholder="Category" required>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-primary">Add</button>
+    </div>
+  </form>
+  {% else %}
+    <div class="mb-3">Please <a href="/login/">log in</a> to add expenses.</div>
+  {% endif %}
+  <div class="row">
+    {% for expense in expenses %}
+      <div class="col-md-6">
+        <div class="card mb-3">
+          <div class="card-body d-flex justify-content-between align-items-start">
+            <div>
+              <div class="h5 mb-1">-${{ expense.amount }}</div>
+              <div class="text-muted small">{{ expense.category }}{% if expense.matched_budget %} — <strong>{{ expense.matched_budget }}</strong>{% endif %}</div>
+            </div>
+            <div class="text-end">
+              {% if request.session.calcu_user_id and expense.owner and expense.owner.userid == request.session.calcu_user_id %}
+                <form method="post" class="d-inline-block mb-1">
+                  {% csrf_token %}
+                  <input type="hidden" name="delete_id" value="{{ expense.pk }}">
+                  <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+                <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#edit-expense-{{ expense.pk }}">Edit</button>
+              {% else %}
+                <div class="text-muted small">Log in to edit</div>
+              {% endif %}
+            </div>
+          </div>
+          {% if request.session.calcu_user_id and expense.owner and expense.owner.userid == request.session.calcu_user_id %}
+            <div class="collapse" id="edit-expense-{{ expense.pk }}">
+              <div class="card-body border-top">
+                <form method="post" class="row g-2 align-items-center">
+                  {% csrf_token %}
+                  <input type="hidden" name="edit_id" value="{{ expense.pk }}">
+                  <div class="col-auto">
+                    <input name="edit_amount" type="number" step="0.01" value="{{ expense.amount }}" class="form-control form-control-sm" style="width:120px;">
+                  </div>
+                  <div class="col-auto">
+                    <input name="edit_category" type="text" value="{{ expense.category }}" class="form-control form-control-sm" style="width:160px;">
+                  </div>
+                  <div class="col-auto">
+                    <button name="action" value="edit" class="btn btn-sm btn-primary">Save</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="card"><div class="card-body">No expenses recorded.</div></div></div>
+    {% endfor %}
+  </div>
+{% endblock %}

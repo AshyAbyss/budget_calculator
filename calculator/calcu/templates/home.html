@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Home — Budget{% endblock %}
+
+{% block content %}
+  <div class="mb-4 search-row d-flex align-items-center gap-3">
+    <form class="d-flex" method="get" action="/">
+      <input name="q" class="form-control me-2" type="search" placeholder="Search budgets" aria-label="Search">
+      <button class="btn btn-outline-secondary" type="submit">Search</button>
+    </form>
+  </div>
+
+  <div class="row mb-4 card-stats">
+    <div class="col-md-4">
+      <div class="card p-3">
+        <div class="card-body">
+          <small class="text-muted">Total Income</small>
+          <div class="h4 mt-2">${{ total_income|floatformat:2 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3">
+        <div class="card-body">
+          <small class="text-muted">Total Expenses</small>
+          <div class="h4 mt-2">-${{ total_expenses|floatformat:2 }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3">
+        <div class="card-body">
+          <small class="text-muted">Net Balance</small>
+          <div class="h4 mt-2">${{ net|floatformat:2 }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    {% for item in budgets %}
+      {% with b=item.budget %}
+      <div class="col-md-4">
+        <div class="budget-card p-3">
+          <div class="p-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold">{{ b.name }}</div>
+                <small class="text-muted">Budget</small>
+                <div class="small text-muted">Spent: ${{ item.spent|floatformat:2 }}</div>
+                <div class="small text-muted">Leftover from income after this budget: ${{ item.net_after|floatformat:2 }}</div>
+              </div>
+              <div class="text-end">
+                <div class="h5">${{ b.amount|floatformat:2 }}</div>
+                <div class="small">Remaining: ${{ item.remaining|floatformat:2 }}</div>
+              </div>
+            </div>
+            <div class="mt-2">
+              <a href="{% url 'budgets' %}" class="btn btn-sm btn-link">Manage</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endwith %}
+    {% empty %}
+      <div class="col-12">No budgets yet. <a href="{% url 'budgets' %}">Create one</a>.</div>
+    {% endfor %}
+  </div>
+
+  <div class="row">
+    <div class="col-lg-6 mb-3">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>Recent Income</strong>
+          <a href="/income/" class="btn btn-sm btn-link">View all</a>
+        </div>
+        <div class="list-group list-group-flush">
+          {% for income in incomes %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold">${{ income.amount }}</div>
+                {% if income.category %}
+                  <small class="text-muted">{{ income.category }}</small>
+                {% elif income.description %}
+                  <small class="text-muted">{{ income.description }}</small>
+                {% endif %}
+              </div>
+              <div></div>
+            </div>
+          {% empty %}
+            <div class="list-group-item">No incomes recorded.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6 mb-3">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>Recent Expenses</strong>
+          <a href="/expenses/" class="btn btn-sm btn-link">View all</a>
+        </div>
+        <div class="list-group list-group-flush">
+          {% for expense in expenses %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold">-${{ expense.amount }}</div>
+                <small class="text-muted">{{ expense.category }}</small>
+              </div>
+              <div></div>
+            </div>
+          {% empty %}
+            <div class="list-group-item">No expenses recorded.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
